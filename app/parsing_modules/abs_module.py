@@ -114,6 +114,6 @@ class BaseModule(ABC):
 
 
 # url = Url(
-#     'https://habr.com/ru/post/703218/',
-#     'Habr'
+#     'https://pikabu.ru/story/soda_9698925',
+#     'Pikabu'
 # )

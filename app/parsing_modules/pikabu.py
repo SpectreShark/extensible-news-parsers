@@ -28,8 +28,7 @@ def _extract_hydration_script(soup: BeautifulSoup) -> dict:
     parsed_content = demjson.decode(clean_tag_content)
     if parsed_content is None:
         return {}
-    return parsed_content[
-        'articlesList']['articlesList']   # type: ignore
+    return parsed_content['articlesList']['articlesList']   # type: ignore
 
 
 def _parse_datetime(datetimestr: str):
@@ -42,20 +41,20 @@ def _extract_article_preview_data(article_preview_data: dict) -> ArticlePreview:
     parsed_datetime = _parse_datetime(raw_publish_datetime)
     article = ArticlePreview(
         publish_datetime=parsed_datetime,
-        article_url=f'https://habr.com/ru/post/{article_id}/'
+        article_url=f'{Article.links}'
     )
     return article
 
 
-class HabrModule(BaseModule):
+class PikabuModule(BaseModule):
 
-    base_url = 'https://habr.com/ru/flows/develop/'
+    base_url = 'https://pikabu.ru/'
 
     def get_next_url(self, previous_page: int | None = None) -> tuple[str, int]:
         if previous_page is None:
             return self.base_url, 2
 
-        return self.base_url + f'page{previous_page}', previous_page + 1
+        return Article.links
 
     def fetch_raw_article_list(self, url: str) -> str:
         response = requests.get(url)
@@ -123,11 +122,11 @@ class HabrModule(BaseModule):
 
 
 if __name__ == '__main__':
-    module = HabrModule()
+    module = PikabuModule()
     articles = module.get_articles()
     dict_articles = [asdict(article) for article in articles]
 
     for article in dict_articles:
         article['publish_datetime'] = article['publish_datetime'].timestamp()
-    with open('habr_res.json', 'w', encoding='UTF-8') as f:
+    with open('pikabu_res.json', 'w', encoding='UTF-8') as f:
         json.dump(dict_articles, f, ensure_ascii=False)
